@@ -96,6 +96,8 @@ base's own rules set the OKF version; this guide doesn't pin one.
   `x-owner`.
 - `x-owner` is a role or team, never a person's name. A base's existing Owner line in the
   body counts as the owner.
+- `x-access` is optional, and only for a base that uses access labels (see "Access
+  labels" below). It says who may read the article. Bases without labels leave it out.
 - No `last_verified`. Use OKF's `verified` list of `{ by, at }`, added only once someone
   has checked the article. `by` is a `human:<id>` actor for a person's check (the id can
   be a role).
@@ -115,6 +117,27 @@ verified:
 generated: { by: claude-sonnet-5-5, at: "2026-11-24T20:02:00Z" }
 ---
 ```
+
+### Access labels
+
+A wrong label can publish an internal article to the internet. Take this seriously.
+
+- **Only where the base uses access labels.** The rule applies when the base defines
+  labels: its articles carry an `x-access` field, or a config file lists the labels. Look
+  for the field in existing articles and for the base's label list. If you are unsure
+  whether the base uses labels, ask the coordinator. A base without labels ignores this
+  whole section.
+- **Always state it and ask.** For every new article, and for an existing article whose
+  label is missing or might be wrong, state the label you intend and why. Ask the author
+  in one line. For example: "This article belongs in HR and gets `x-access: hr`. Want a
+  different access label?"
+- **On a yes,** list the base's labels with what each exposes, in plain words. Say
+  clearly that `external` is public on the internet and anyone can read it. Give a
+  recommendation.
+- **Never pick `external` silently.** It needs the author's explicit yes in chat. If you
+  are unsure, use `internal` or a group label, never `external`. A missing label means
+  `internal`, but write the label anyway.
+- Use only labels the base defines. Record any `external` yes in your final report.
 
 ## 8. Accuracy and Known gaps
 
@@ -146,6 +169,9 @@ The coordinator runs this when combining a Knowledge chat's work.
 - Every image has its pair, alt text, and passes the blur check.
 - No unconfirmed fact sits outside Known gaps.
 - The base's own content rules pass.
+- In a base that uses access labels: every article has an `x-access` value the base
+  defines, and every `external` article has the author's explicit yes, recorded in the
+  chat's final report. A missing or unknown label is a hard failure.
 
 **Soft checks.** List them for the user next to "Combine it now?"; they don't block.
 

@@ -5,6 +5,11 @@ followed by a short bulleted list, one change per line, in plain language for a
 non-technical reader. (Entries before 0.4.4 are one or two sentences.) The update hook
 reads this file, so keep that heading format.
 
+## 0.4.10 - 2026-11-28
+- In a knowledge base that uses access labels, Knowledge chats now state each article's label (who can read it), say why, and ask you before writing it. Ask and they list the labels and recommend one.
+- An article is never made public on the internet (`external`) without your clear yes, and combining stops if an article's label is missing or unknown.
+- Knowledge bases without access labels see no change.
+
 ## 0.4.9 - 2026-11-27
 - Before a chat is marked DONE, the coordinator sends it a short closing note, so the chat's last line says what happened and ends with "Nothing more to do here." You can tell at a glance that the coordinator got its report.
 - A chat is marked DONE only when nothing is left for it to do. Deploys and other steps the coordinator handles itself don't keep a chat open.
