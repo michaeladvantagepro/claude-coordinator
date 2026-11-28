@@ -22,8 +22,11 @@ user's message. Don't ask whether to update, and don't wait for a yes.
    sub-chat that's still running, with its company filled in.
 4. Create or rename standing chats if the new version calls for it (see
    `standing-chats.md`).
-5. Log the change in the changelog.
-6. Leave the note below in this chat, ahead of your reply.
+5. If the change-log file uses plain lines, turn each entry line into a bullet (see
+   `standing-chats.md`) and update the file's format line, if it has one. Leave headings
+   and other text alone.
+6. Log the change in the changelog.
+7. Leave the note below in this chat, ahead of your reply.
 
 ## The note
 

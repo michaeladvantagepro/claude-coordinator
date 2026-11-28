@@ -61,8 +61,8 @@ of the last check in "Coordinator state" so it runs once a day.
   finished chats (DONE 10+ days): #site-search, #roles, #broadly. Unarchive any of them
   from the sidebar." If nothing qualifies, say nothing.
 - **Record it:** mark each archived chat "archived <date>" in the project's sub-chat
-  registry, keeping its session ID. Commit locally. Write one changelog line per batch,
-  for example `YYYY-MM-DD #<area> Archived 3 finished chats (DONE 10+ days): #a, #b, #c`,
+  registry, keeping its session ID. Commit locally. Write one changelog bullet per batch,
+  for example `- YYYY-MM-DD #<area> Archived 3 finished chats (DONE 10+ days): #a, #b, #c`,
   and send it to `.changelog`.
 - If the app refuses an archive or the tool isn't available, skip silently and try again
   the next day.

@@ -5,6 +5,10 @@ followed by a short bulleted list, one change per line, in plain language for a
 non-technical reader. (Entries before 0.4.4 are one or two sentences.) The update hook
 reads this file, so keep that heading format.
 
+## 0.4.11 - 2026-11-28
+- Each change in the changelog is now its own bullet point, in the changelog file and in the .changelog chat, so changes sent together no longer run into one paragraph.
+- When a coordinator updates, it turns its existing changelog lines into bullets.
+
 ## 0.4.10 - 2026-11-28
 - In a knowledge base that uses access labels, Knowledge chats now state each article's label (who can read it), say why, and ask you before writing it. Ask and they list the labels and recommend one.
 - An article is never made public on the internet (`external`) without your clear yes, and combining stops if an article's label is missing or unknown.

@@ -15,7 +15,7 @@ project: `.changelog #<project-name>` and `.open-questions #<project-name> (<n> 
   also says where the chat's permanent record lives, with a clickable link to the file
   (full path):
   - `.changelog`: the project's change-log file. You write the file; the chat echoes the
-    lines.
+    bullets.
   - `.open-questions`: the project's open-questions file, if the project keeps one.
     Otherwise it says the questions live only in that chat.
 - `.changelog` runs on a small model at low effort, since it only echoes. `.open-questions`
@@ -37,10 +37,12 @@ project: `.changelog #<project-name>` and `.open-questions #<project-name> (<n> 
   open)`. It keeps the count current by renaming itself whenever the count changes. This
   is the one exception to "sub-chats never rename themselves". On an update or an existing chat, rename an
   existing `.open-questions` chat to this form.
-- **`.changelog`:** after every save, commit or merge to the main copy, send it one line
-  per change: `YYYY-MM-DD #<area> <what changed> (<commit id, if any>)`. Agree the area
-  tags with the user (for example #content, #app, #repo for setup and rules). It echoes
-  the lines and nothing else.
+- **`.changelog`:** after every save, commit or merge to the main copy, send it one bullet
+  per change: `- YYYY-MM-DD #<area> <what changed> (<commit id, if any>)`. Write the same
+  bullets in the change-log file. Bullets keep each change apart when chat shows them.
+  Agree the area tags with the user (for example #content, #app, #repo for setup and
+  rules). It echoes the bullets exactly as sent, one per line, and nothing else. A chat
+  briefed with "one line per change" does the same.
 
 ## Brief templates
 
@@ -48,10 +50,10 @@ Start each brief like this, then add the usual brief rules (see `brief-rules.md`
 
 `.changelog #<project-name>`:
 
-> Purpose: you keep the running change log for <project-name>. I send you one line per
-> change; you echo each line and nothing else.
+> Purpose: you keep the running change log for <project-name>. I send you one bullet per
+> change; you echo each bullet exactly as sent, one per line, and nothing else.
 > Permanent record: [<file name>](<full path to the change-log file>). The coordinator
-> writes that file; you only echo the lines.
+> writes that file; you only echo the bullets.
 > In your first reply, state this purpose in a sentence or two.
 
 `.open-questions #<project-name>`:
