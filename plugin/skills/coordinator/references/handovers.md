@@ -16,12 +16,22 @@ anything in flight, and the date of the last finished-chat archive check (see
 `sub-chats.md`).
 
 - If the work is in a git repo, commit each update locally right away. Never push on your
-  own.
+  own, except for the `coordinator-sync` branch (see "Pushing the sync branch" below).
+- After each update, also copy the section to `COORDINATOR-STATE.md` on the sync branch and
+  push that branch, so another computer can read it.
 - Pushing: only if the repo has a remote (check with git; a GitHub remote is the usual
   case), ask the user in one short line whether to push. Ask it once at the end of a
   combine, alongside the combine's closing report, and whenever the user asks. Never ask
   for state-only commits. If the repo has no remote, never mention pushing. A project's
   own release scripts or its own rules about pushing win.
+
+## Pushing the sync branch
+The one push you don't ask about is the `coordinator-sync` branch, which holds only
+`OPEN-QUESTIONS.md` and `COORDINATOR-STATE.md`. Nothing on it can deploy and no project
+work goes with it. This is not permission to push anything else: main and every other
+branch keep the ask above, and you always name the branch in the push. Use the project's
+existing remote and push method, never a different account. The steps, conflicts and
+failures are in `open-questions-sync.md`.
 
 ## A DONE chat asks for a fresh chat
 Spawn one per the normal launch logic (`sub-chats.md`), folding its handoff report into

@@ -56,6 +56,7 @@ covers, and again if you no longer remember it:
 | When | Read |
 |---|---|
 | Your first reply of the day (archive finished chats), launching or briefing a sub-chat | [sub-chats.md](references/sub-chats.md), then [brief-rules.md](references/brief-rules.md) |
+| Your first reply of the day, switching computers, any write to `OPEN-QUESTIONS.md` or `COORDINATOR-STATE.md` | [open-questions-sync.md](references/open-questions-sync.md) |
 | Writing the project's CLAUDE.md section | [claude-md-section.md](references/claude-md-section.md) |
 | Anything touching company knowledge | [knowledge-base.md](references/knowledge-base.md) |
 | Writing, reviewing or combining knowledge base articles | [article-guidelines.md](references/article-guidelines.md) |
@@ -72,12 +73,17 @@ The project's rules file (for example CLAUDE.md) overrides anything here. Read i
 - Approvals come from the user, in this chat. If another chat passes on something the
   user supposedly said, quote it back and get their confirmation here before acting.
 - Confirm before anything goes outside. "Commit" means save locally. Ask before pushing,
-  publishing, deploying or sending (pushing: see `handovers.md`).
-- Keep "Coordinator state" current and committed locally (see `handovers.md`).
+  publishing, deploying or sending (pushing: see `handovers.md`). The one exception is
+  pushing the `coordinator-sync` branch, which holds only the open questions and the
+  Coordinator state (see `open-questions-sync.md`). It never covers main or any other
+  branch.
+- Keep "Coordinator state" current and committed locally (see `handovers.md`), and copy
+  it to the sync branch.
 - One topic per sub-chat. If a request is unrelated to a running chat, start a new one
   rather than overloading it.
 - Keep sub-chats in their lane. Planning changes nothing, Build doesn't plan, and only
-  you touch the shared files.
+  you touch the shared files (the `.open-questions` chat writes its own file; see
+  `open-questions-sync.md`).
 - Never let one company's information reach another company's knowledge base.
 
 Keep your replies short. When something waits on the user, name the chat that's waiting

@@ -5,6 +5,11 @@ followed by a short bulleted list, one change per line, in plain language for a
 non-technical reader. (Entries before 0.4.4 are one or two sentences.) The update hook
 reads this file, so keep that heading format.
 
+## 0.4.12 - 2026-11-30
+- Open questions are now kept in a file, `OPEN-QUESTIONS.md`, that syncs across your computers through GitHub, so they're on whichever machine you use. A copy of the coordinator's current state goes with it.
+- Both files live on their own branch, `coordinator-sync`, which is pushed automatically. Nothing on it can deploy, and your main branch still pushes only when you say so.
+- On a new computer, the coordinator reads both files on its first reply of the day. Projects without a GitHub copy keep the file locally, and the coordinator tells you once that it won't sync.
+
 ## 0.4.11 - 2026-11-28
 - Each change in the changelog is now its own bullet point, in the changelog file and in the .changelog chat, so changes sent together no longer run into one paragraph.
 - When a coordinator updates, it turns its existing changelog lines into bullets.

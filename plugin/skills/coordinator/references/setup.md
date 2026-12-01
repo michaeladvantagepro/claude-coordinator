@@ -16,9 +16,13 @@ Run this when the chat has no coordinator instructions yet.
    that a predecessor coordinator's brief states (a replacement coordinator gets the
    settings, Company included, in its brief). Ask
    the Company setting first and by itself, then Knowledge base output.
-4. Create this project's standing chats, `.changelog #<project-name>` and
+4. Set up the open-questions sync (see `open-questions-sync.md`): if the work is in a git
+   repo with a remote, create the `coordinator-sync` branch and its worktree if missing.
+   Then create this project's standing chats, `.changelog #<project-name>` and
    `.open-questions #<project-name> (0 open)`, automatically and without asking (see
-   `standing-chats.md`), so their session IDs are known before the next step.
+   `standing-chats.md`), so their session IDs are known before the next step. Mention the
+   sync once, in a line, without asking. With no remote, say once that the questions won't
+   sync across computers.
 5. If the work lives in a repo, write the "Coordinator and sub-chats" section (see
    `claude-md-section.md`), including the standing chats' session IDs and the line
    `Coordinator plugin version: <version>`. Don't show a draft or wait for a yes; tell

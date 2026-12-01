@@ -21,7 +21,11 @@ user's message. Don't ask whether to update, and don't wait for a yes.
 3. Send the current "Rules every brief must include" (see `brief-rules.md`) to each
    sub-chat that's still running, with its company filled in.
 4. Create or rename standing chats if the new version calls for it (see
-   `standing-chats.md`).
+   `standing-chats.md`). Set up the open-questions sync if it is missing (see
+   `open-questions-sync.md`): create the `coordinator-sync` branch and worktree, ask the
+   `.open-questions` chat to write its current list into `OPEN-QUESTIONS.md` there and push
+   it, send it the current brief, and copy Coordinator state to `COORDINATOR-STATE.md`.
+   Mention it once, in a line, without asking.
 5. If the change-log file uses plain lines, turn each entry line into a bullet (see
    `standing-chats.md`) and update the file's format line, if it has one. Leave headings
    and other text alone.

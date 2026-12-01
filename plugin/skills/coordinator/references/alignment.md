@@ -21,6 +21,11 @@ this: it is applied automatically, see `staying-current.md`.) Then:
 3. Create whichever of this project's standing chats are missing (see
    `standing-chats.md`), and keep any that already exist. Rename an existing
    `.open-questions` chat to `.open-questions #<project-name> (<n> open)`.
+   Set up the open-questions sync (see `open-questions-sync.md`): create the
+   `coordinator-sync` branch and worktree if missing, then ask the `.open-questions` chat to
+   write its current list into `OPEN-QUESTIONS.md` there and push it. Send that chat the
+   current brief (the purpose, file and routine in `standing-chats.md`). Mention the sync
+   once, in a line, without asking.
 4. If the work lives in a repo, write or update the "Coordinator and sub-chats" section of
    the project's CLAUDE.md (see `claude-md-section.md`), including the standing chats'
    session IDs and the line `Coordinator plugin version: <version>` (set to the installed

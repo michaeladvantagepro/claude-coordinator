@@ -12,7 +12,8 @@ their worktrees and a replacement coordinator, so the rules don't depend only on
 - Keep it current whenever a setting changes, and log the change in the changelog.
 - It covers: the project's per-project settings (company and its knowledge base,
   knowledge base output, main branch, where the work lives; see `setup.md`), the shared-files list, the standing chats'
-  titles and session IDs, the sub-chat title format and types, the "Rules every brief must
+  titles and session IDs, the sync branch name (`coordinator-sync`) and its worktree path
+  `.claude/coordinator-sync/` (or that the project has no remote and nothing syncs), the sub-chat title format and types, the "Rules every brief must
   include" (see `brief-rules.md`), one line saying the coordinator runs `/coordinator`, and
   the line `Coordinator plugin version: <version>`, with the version this project was last
   set up or updated with. Read that version from the `version` field of the plugin's own
