@@ -16,9 +16,10 @@ project: `.changelog #<project-name>` and `.open-questions #<project-name> (<n> 
   (full path):
   - `.changelog`: the project's change-log file. You write the file; the chat echoes the
     bullets.
-  - `.open-questions`: `OPEN-QUESTIONS.md`, which this chat writes itself and which syncs
-    across computers on the `coordinator-sync` branch (see `open-questions-sync.md`).
-    With no project folder, it says the questions live only in that chat.
+  - `.open-questions`: one file per question in `.claude/coordinator-sync/questions/`,
+    which this chat writes itself through the sync script, and the readable list
+    `.claude/coordinator-sync/OPEN-QUESTIONS.md` (see `open-questions-sync.md`). With no
+    project folder, it says the questions live only in that chat.
 - `.changelog` runs on a small model at low effort, since it only echoes. `.open-questions`
   runs on a mid-level model at low effort, since grouping questions takes a little
   judgment.
@@ -33,9 +34,9 @@ project: `.changelog #<project-name>` and `.open-questions #<project-name> (<n> 
   them open. In articles, questions left open become known gaps, and they also stay
   here. This chat collects and groups the questions by who should answer them. When a
   batch of answers is ready, it hands the batch to you automatically instead of asking
-  the user. It is the only writer of `OPEN-QUESTIONS.md`, the second exception to "only
-  the coordinator edits shared files", and after every change it pulls, edits, commits
-  only that file and pushes (see `open-questions-sync.md`).
+  the user. It is the only writer of the question files, the second exception to "only
+  the coordinator edits shared files", and it saves every change with the sync script
+  (see `open-questions-sync.md`).
 - **Live count in the title:** the chat is titled `.open-questions #<project-name> (<n>
   open)`. It keeps the count current by renaming itself whenever the count changes. This
   is the one exception to "sub-chats never rename themselves". On an update or an existing chat, rename an
@@ -65,22 +66,21 @@ Start each brief like this, then add the usual brief rules (see `brief-rules.md`
 > can't answer now or is unsure about, grouped by who should answer them.
 > Keep a live count in your title: `.open-questions #<project-name> (<n> open)`. Rename
 > yourself whenever the count changes. You are the one chat allowed to rename itself.
-> Permanent record: [OPEN-QUESTIONS.md](<full path: `<project folder>/.claude/coordinator-sync/OPEN-QUESTIONS.md`>).
-> You are its only writer; never edit `COORDINATOR-STATE.md`. Keep one line per question
-> (id, the question, which chat asked it, the date, open or answered, and the answer
-> with its date), open ones first. Give each new question an id built from the local date
-> and time to the minute, like `Q-20261130-2145` (add `-2` if it exists); keep older `Q1`
-> ids. After every change, work in that worktree only: `git pull --rebase`, reread the
-> file, edit it, `git commit -m "<what changed>" -- OPEN-QUESTIONS.md`, then push: set the
-> working directory to that worktree first, then run exactly
-> `git push origin coordinator-sync` as its own command, never chained or with other
-> words. If the tool asks for a description, use "Sync open questions and coordinator
-> notes only: coordinator-sync branch, no project files, no deploy". Push only that
-> branch. If the pull conflicts, or after a pull an id appears twice or an older
-> multi-line entry has a repeated `Status` or `Answer` line, keep both versions in the
-> file, clearly marked, make no other edit and tell the user in one line. If the push
-> fails, keep the commit, tell the user in one line and retry on the next change. Never
-> force-push. *(If the project has no git remote, write instead: "The file is
-> `<project folder>/OPEN-QUESTIONS.md`; edit it in place, there is nothing to pull
-> or push." With no project folder: "The questions live only in this chat.")*
+> Permanent record: one file per question in `<project folder>/.claude/coordinator-sync/questions/`;
+> the readable list is [OPEN-QUESTIONS.md](<full path: `<project folder>/.claude/coordinator-sync/OPEN-QUESTIONS.md`>),
+> made by the sync script (never edit it). You write only the question files; never touch
+> anything else in that folder. Run the sync script with the Bash tool, from the project
+> folder, exactly as `node ~/.claude/coordinator/sync.js <command>`, with nothing chained
+> to it. Never run git there yourself.
+> - Before any change: `pull`.
+> - A new question: `new` gives its id and file path. Write the file in this format, with
+>   the full question and its full context, never shortened: frontmatter `id`,
+>   `status: open`, `asked_by` (the chat that asked), `asked_on` (YYYY-MM-DD),
+>   `answered_on`, then the sections `## Question`, `## Context`, `## Answer`.
+> - An answer: write it under `## Answer`, set `status: answered` and `answered_on`.
+> - After every change: `save "<what changed>"`. `list --open` gives the open count for
+>   your title.
+> - If the output says `CONFLICT` or `ERROR`, tell the coordinator in one line and change
+>   nothing else. Other output lines are for the coordinator; ignore them.
+> *(With no project folder, write instead: "The questions live only in this chat.")*
 > In your first reply, state this purpose in a sentence or two.

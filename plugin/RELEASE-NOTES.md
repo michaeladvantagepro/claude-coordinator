@@ -5,6 +5,13 @@ followed by a short bulleted list, one change per line, in plain language for a
 non-technical reader. (Entries before 0.4.4 are one or two sentences.) The update hook
 reads this file, so keep that heading format.
 
+## 0.4.14 - 2026-11-30
+- Syncing across computers is simpler. A project used on one computer never sets it up. When you open a project on a second computer, the coordinator asks once whether to save open questions and notes to GitHub, and every computer then follows that one choice.
+- Each question is saved on its own, with its full context, so two computers adding questions never clash. You're asked only when both computers changed the same question differently.
+- A plugin update no longer edits the project's CLAUDE.md. Each computer keeps its own record of the version it applied, so updating on two computers no longer causes a conflict.
+- If a project already keeps open questions in a document, the coordinator asks once whether to move them in, in full.
+- Normally all you see is: "Open questions are saved to GitHub and available on all your computers."
+
 ## 0.4.13 - 2026-11-30
 - Syncing open questions no longer needs your approval each time. On each computer, the coordinator offers once to allow that one push (`git push origin coordinator-sync`); every other push still asks. If an approval box does appear, it says the push is open questions only.
 - Two computers adding questions at the same time no longer collide. New questions get ids from the date and time, each question is one line, and additions from both sides are kept automatically. Only two different answers to the same question stop and ask you.

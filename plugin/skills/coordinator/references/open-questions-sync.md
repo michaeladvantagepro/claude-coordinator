@@ -1,132 +1,122 @@
-# Open questions and state across computers
+# Open questions and notes across computers
 
-Chats exist on one computer only, so the questions and the Coordinator state also live in
-two files on a branch that syncs through the project's remote. Two files, one branch.
+The plugin's sync script does all the git work. Run it with the Bash tool, from the project
+folder, exactly as `node ~/.claude/coordinator/sync.js <command>`: nothing before it, no
+other command chained to it. (The plugin keeps that path current across updates.) Read its
+output and act on the keywords below. Never run git on the sync folder yourself.
 
-- `OPEN-QUESTIONS.md`: written only by the `.open-questions` chat. This is the second
-  exception to "only the coordinator edits shared files".
-- `COORDINATOR-STATE.md`: written only by you. After every Coordinator state update, copy
-  the current section into it, then commit and push as below.
-- Neither of you ever edits the other's file.
+## Where things live
 
-## The branch
+- Each question is its own file in `.claude/coordinator-sync/questions/` (format below).
+  The script makes the readable list, `.claude/coordinator-sync/OPEN-QUESTIONS.md`. Never
+  edit the list.
+- The `.open-questions` chat writes only `questions/`. You write only `state/`. Nothing in
+  the folder ever goes on main, and other sub-chats never touch it.
+- **Sync off or not set up:** the folder stays on this computer. Coordinator state stays
+  in the project index (see `handovers.md`).
+- **Sync on:** the folder is saved to GitHub, and Coordinator state lives only there:
+  `state/shared.md` (decisions, next steps, what waits on the user; change it only right
+  after a `pull`) and `state/<computer>.md` (the chats running on this computer; only this
+  computer writes it). The project index keeps one line instead of the section:
+  "Coordinator state: saved with the open questions on GitHub; ask the coordinator."
 
-- Applies when the project's work is in a git repo that has a remote. The branch is
-  `coordinator-sync`. It holds those two files and a `.gitattributes` and nothing else, has
-  no project files, and is never merged into main or any other branch. `.gitattributes`
-  holds the one line `OPEN-QUESTIONS.md merge=union`, so lines added on two computers are
-  both kept instead of conflicting.
-- Work on it only through a separate worktree at `.claude/coordinator-sync/` in the project
-  folder, so main's checkout is never touched. Make sure `.claude/coordinator-sync/` is
-  git-ignored on main, the same way as `.claude/handbacks/` (see `sub-chats.md`), and
-  commit that locally.
-- Create it if missing:
-  - If the remote already has `coordinator-sync` (another computer made it), fetch it and
-    add the worktree from it:
-    `git worktree add -b coordinator-sync .claude/coordinator-sync origin/coordinator-sync`.
-  - Otherwise create it empty:
-    `git worktree add --orphan -b coordinator-sync .claude/coordinator-sync`, then in it
-    write `.gitattributes`, `git add .gitattributes`,
-    `git commit -m "Start coordinator-sync"` and `git push -u origin coordinator-sync`.
-  - If the branch exists but has no `.gitattributes`, add and commit it with the next
-    write.
-- No remote, or no git repo: no branch and no worktree. `OPEN-QUESTIONS.md` sits in the
-  project folder and is edited in place, and nothing syncs. Say once, in one line, that
-  the questions won't sync across computers. With no project folder at all, the questions
-  live only in the `.open-questions` chat.
+## Commands
 
-## Writing a file (the routine)
+- `pull`: on your first reply of the day, when the user says they switched computers, and
+  before you read or change anything in the folder. Joins silently if the project chose
+  sync on, and moves an old layout to the new one.
+- `save "<what changed>"`: after every change in the folder.
+- `new [--count <n>]`: ids and file paths for new questions.
+- `list [--open]`: the list, counts first.
+- `status`: a read-only check.
+- `on` / `off`: record the project's choice (see below). `--change` only when the user
+  asks to change a choice already made.
+- `resolve <id> this|other`, `import <file>`, `applied`, `allow`: see below.
 
-In the sync worktree, every time, in this order:
+## One choice per project, read from GitHub
 
-1. `git pull --rebase`. If you write `OPEN-QUESTIONS.md`, reread it now and run the
-   duplicate check (see "When something goes wrong").
-2. Edit your file.
-3. `git add <file>`, then `git commit -m "<what changed>" -- <file>`. Commit only that file.
-4. Push: set the working directory to the sync worktree first (a separate step), then run
-   exactly `git push origin coordinator-sync` as its own command. Never chain it with
-   another command and never add flags or other words. If the tool asks for a description
-   of the command, use: "Sync open questions and coordinator notes only: coordinator-sync
-   branch, no project files, no deploy".
+- A project open on one computer never sets sync up.
+- **A new computer:** the project's CLAUDE.md has a coordinator section, this computer
+  has no `.claude/coordinator.local.json`, and this chat is not an existing coordinator or
+  its replacement. `status` then prints `NEW-COMPUTER` unless GitHub already has a choice.
+  Run it before `applied`, because `applied` creates that file.
+  - GitHub says on: `pull` joins silently. GitHub says off: respect it.
+  - No choice yet: ask once, "This project is now open on a second computer. Save open
+    questions and notes to GitHub so both computers see them?" Yes: run `on`, then `allow`
+    (the yes covers it). No: run `off`.
+- `REMOTE-SAYS`: GitHub already holds a different choice. Follow it; never decide
+  differently.
+- After `on`, `JOINED` or `MIGRATED`, tell the user only: "Open questions are saved to
+  GitHub and available on all your computers." Never mention branches, worktrees, merge
+  settings or permission rules to the user.
+- **Moving the state when sync turns on** (after `on`, `JOINED` or `MIGRATED`): if
+  `state/shared.md` is missing, write it from the index's Coordinator state; if it
+  exists, add anything newer from your index. Write this computer's running chats into
+  `state/<computer>.md`, then `save`. Only the computer whose `on` printed "started
+  saving", or whose `pull` printed `MIGRATED`, replaces the index section with the
+  one-line pointer and commits locally. Others leave the index alone; the change reaches
+  them with main. If pulling main conflicts on that section, keep the pointer line.
 
-If the pull refuses because the other file has an unsaved edit, the other writer is
-mid-edit: wait a moment and pull again.
+## Running the script without an approval box (once per computer)
 
-## Pushing this branch needs no ask
-
-This is the one exception to "ask before pushing". It is only for `coordinator-sync`:
-nothing on it can deploy and no project work goes with it. It never covers main, any
-other branch, or a bare `git push`. Always name the branch. Push only to the project's
-existing remote, the way the project already pushes: its own pinned account, script or
-credentials (see its rules file). Never switch accounts. If that method can't push this
-branch, keep the commit and say so in one line instead of trying another way. Never
-force-push.
-
-## The approval box (once per computer)
-
-Claude's own permission system may still show an approval box for that push. The first
-time this computer is about to push the branch (at setup, or the first use here), read the
-user's `~/.claude/settings.json` (Windows: `%USERPROFILE%\.claude\settings.json`) and the
-`sync_push_allow_rule` key in the coordinator config (see `config-format.md`).
-
-- If `permissions.allow` already holds `Bash(git push origin coordinator-sync)`, or the key
-  is set, do nothing.
-- Otherwise ask once, in one line, for example: "Let open-question syncs push without an
-  approval box? This adds one rule that allows only `git push origin coordinator-sync`;
-  every other push still asks."
-- On a yes, add that one string to `permissions.allow` with a small edit that changes
-  nothing else (create the array or the file only if missing). Then check the file is still
-  valid JSON. If it isn't, undo the edit and tell the user. Record
-  `sync_push_allow_rule: added` in the config.
-- On a no, record `sync_push_allow_rule: declined` and never ask again on this computer.
+One allow rule, `Bash(node ~/.claude/coordinator/sync.js *)`, lets the script run without
+an approval box; `allow` adds exactly that rule to the user's settings and removes the old
+`Bash(git push origin coordinator-sync)`. Record the answer as `sync_allow_rule` in the
+config (see `config-format.md`).
+- The yes to the second-computer question covers it on that computer.
+- On a computer that starts syncing without that yes, ask once, in plain words: "Save open
+  questions to GitHub from this computer without asking each time?" Yes: `allow`. No:
+  record `declined` and never ask again here.
 - Never add the rule without a yes.
 
-## When something goes wrong
+## Output that needs you
 
-- **Conflict on the pull** (both computers edited the file): stop. Keep both versions in
-  the file, each under a clear label (git's `<<<<<<<` markers are fine; during a rebase the
-  upper part is the other computer's version and the lower part is this computer's), finish
-  the rebase with the file as it is, and make no other edit. Tell the user in one line, with
-  the file name. They say which version stands, and the writer then edits it and pushes.
-- **Duplicate check** (`OPEN-QUESTIONS.md`, after every pull): the union merge can keep both
-  versions of an entry that both computers edited. If an id appears twice, or an older
-  multi-line entry has a repeated field line (two `Status` or two `Answer` lines), keep
-  both versions, label them clearly (for example `(version A)` and `(version B)` after the
-  id), make no other edit, and tell the user in one line, as above. Different new
-  questions side by side are fine and need no message.
-- **Push fails** (offline, no access): keep the local commit, tell the user in one line,
-  and push again with the next change. If it was rejected because the other computer
-  pushed first, run `git pull --rebase` again, the duplicate check, then push again.
+- `CONFLICT <id>`: both computers changed the same question. Read both files it names,
+  show the user both versions and ask which stands, then `resolve <id> other` or
+  `resolve <id> this`. This is the only interruption.
+- `STATE-CONFLICT`: combine the two versions of the shared state yourself, delete the
+  `.conflict.md` file, then `save`.
+- `NOT-SENT` or `OFFLINE`: saved on this computer; it goes out with the next save. Tell
+  the user once, in one line, only if it keeps happening.
+- `BUSY`: run it again. `ERROR`: tell the user in one plain line; don't work around it.
 
-## Reading it on another computer
+## Question files
 
-- On your first reply of the day, and when the user says they switched computers, run
-  `git pull --rebase` in the sync worktree (create the worktree first if this computer has
-  none) and read both files before anything else. If `COORDINATOR-STATE.md` is newer than
-  the project index's Coordinator state, or that section is missing, use it, and say in
-  one line what you took from it. Chat sessions listed in it belong to the other computer.
-- The `.open-questions` chat pulls before every edit (step 1 above).
-
-## `OPEN-QUESTIONS.md`
-
-Keep a short header line saying what the file is. If the project's own rules require
-frontmatter on docs, follow them. One line per question, so the union merge can't mix two
-entries that share text. Open ones first, answered ones below; answering a question moves
-its line down. New ids are built from the local date and time to the minute, like
-`Q-20261130-2145`, so two computers never pick the same one; if that id exists, add `-2`,
-`-3`. Keep older `Q1`-style ids and older multi-line entries as they are. Ids are never
-reused.
+Never shorten a question or its context.
 
 ```text
-# Open questions: <project-name>
-Questions the user deferred, kept by the .open-questions chat. Synced on the coordinator-sync branch.
+---
+id: <id from new>
+status: open
+asked_by: <chat title>
+asked_on: YYYY-MM-DD
+answered_on:
+---
 
-## Open
-- Q-20261130-2145 (YYYY-MM-DD, asked by <chat title>): <question>
+## Question
 
-## Answered
-- Q-20261130-2100 (YYYY-MM-DD, asked by <chat title>): <question> Answer (YYYY-MM-DD): <answer>
+<the full question>
+
+## Context
+
+<why it came up, the options, what waits on it>
+
+## Answer
+
+<when answered: the answer; set status: answered and answered_on>
 ```
 
-`COORDINATOR-STATE.md` starts with a header line (what it is, and the date of its last
-update), then the Coordinator state section as is.
+## A project that already keeps open questions in a document
+
+Ask once: "This project keeps open questions in <file>. Move them into the saved list? The
+original stays until you say to remove it." On a yes, run `import <file> --by "<your chat
+title>"`, then check every question arrived with its full text and context. Write anything
+missing by hand (`new`, one file each, in full), then `save`. Keep the original until the
+user says to remove it.
+
+## Pushing
+
+The script pushes only its own branch, never forced, through the project's existing
+remote and credentials. Running it needs no ask: it is the one exception to "ask before
+pushing", and it never covers main or any other branch. If it can't push with the
+project's own setup, it keeps the work and says so; never try another account or method.

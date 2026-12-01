@@ -16,18 +16,22 @@ Run this when the chat has no coordinator instructions yet.
    that a predecessor coordinator's brief states (a replacement coordinator gets the
    settings, Company included, in its brief). Ask
    the Company setting first and by itself, then Knowledge base output.
-4. Set up the open-questions sync (see `open-questions-sync.md`): if the work is in a git
-   repo with a remote, create the `coordinator-sync` branch and its worktree if missing.
+4. Check the computer (see `open-questions-sync.md`). If the project's CLAUDE.md already
+   has a coordinator section and you aren't a replacement coordinator, run the sync
+   script's `status` before anything else: this may be a new computer, which reads the
+   settings from CLAUDE.md and asks the second-computer question if `status` says
+   `NEW-COMPUTER`. Otherwise this is the project's first computer: set nothing up for
+   sync. Run `applied` to record the plugin version for this computer, on a new computer
+   only once the user has answered that question.
    Then create this project's standing chats, `.changelog #<project-name>` and
    `.open-questions #<project-name> (0 open)`, automatically and without asking (see
-   `standing-chats.md`), so their session IDs are known before the next step. Mention the
-   sync once, in a line, without asking. With no remote, say once that the questions won't
-   sync across computers.
-5. If the work lives in a repo, write the "Coordinator and sub-chats" section (see
-   `claude-md-section.md`), including the standing chats' session IDs and the line
-   `Coordinator plugin version: <version>`. Don't show a draft or wait for a yes; tell
-   the user in a line or two what you wrote. Record both session IDs in the project
-   index too.
+   `standing-chats.md`), so their session IDs are known before the next step.
+5. If the work lives in a repo and the section is missing, write the "Coordinator and
+   sub-chats" section (see `claude-md-section.md`), including the standing chats' session
+   IDs. Don't show a draft or wait for a yes; tell the user in a line or two what you
+   wrote. Record both session IDs in the project index too. On a new computer, leave the
+   section alone and record this computer's standing chats in your computer's state
+   instead (`state/<computer>.md` with sync on, otherwise the project index).
    If the project is itself a knowledge base with no authoring guide, offer in one line to
    start one from `article-guidelines.md` and do it on a yes (see `knowledge-base.md`).
 6. Say what is settled and what is still open, in a few lines. Then start planning with
@@ -41,6 +45,10 @@ the project's CLAUDE.md coordinator section). The settings below are all per pro
 global one is asked once, and a per-project one once per project, in that project's
 coordinator chat. When a plugin update adds a setting, see `staying-current.md`. Note for
 future plugin authors: each new setting must say which kind it is.
+
+One per-project setting is not asked here and not saved in CLAUDE.md: whether open
+questions and notes are saved to GitHub. It is asked only when the project opens on a
+second computer, and it is kept on GitHub (see `open-questions-sync.md`).
 
 - **Project:** name and one-line description.
 - **Company:** one of the configured companies, `mixed` (only if the config offers it),

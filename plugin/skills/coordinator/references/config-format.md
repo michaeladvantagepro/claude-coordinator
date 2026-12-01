@@ -33,7 +33,7 @@ companies:
 offer_mixed: true
 min_model_build_knowledge: Sonnet 5.5
 coordinator_picks_effort: true
-sync_push_allow_rule: added
+sync_allow_rule: added
 ---
 ```
 
@@ -49,18 +49,21 @@ sync_push_allow_rule: added
 | `offer_mixed` | Whether "mixed" is offered as a Company choice. |
 | `min_model_build_knowledge` | The lowest model for Build and Knowledge sub-chats. Default `Sonnet 5.5`. |
 | `coordinator_picks_effort` | Whether the coordinator may set effort levels on sub-chats. |
-| `sync_push_allow_rule` | `added` or `declined`: the answer to the one-time offer to allow `git push origin coordinator-sync` without an approval box (see `open-questions-sync.md`). Global, and per computer, since the config lives on that computer. Absent means not asked yet; that is not a missing config. |
+| `sync_allow_rule` | `added` or `declined`: the answer to the one-time offer to let the sync script run without an approval box (see `open-questions-sync.md`). Global, and per computer, since the config lives on that computer. Absent means not asked yet; that is not a missing config. It replaces `sync_push_allow_rule` (0.4.13): if the config still has that key, replace it. If it was `declined`, record `declined`; if `added`, ask the new question once, because the old rule doesn't cover the script. |
 
 Every key above is a **global** setting: it is about the person, not one project. The
 per-project settings (the project's company, its knowledge base output and the rest) live
-in the project's CLAUDE.md coordinator section (see `setup.md`). Note for future plugin
+in the project's CLAUDE.md coordinator section (see `setup.md`). Two things are neither:
+the sync choice is per project and kept on GitHub (see `open-questions-sync.md`), and
+the plugin version applied to a project is per project and per computer, kept in the
+project's git-ignored `.claude/coordinator.local.json` (see `staying-current.md`). Note for future plugin
 authors: each new setting must say which kind it is.
 
 ## Using it
 
 Read the file at the start of every `/coordinator` run, in both modes. Later references
 say "the configured companies", "the configured minimum model" and so on; they mean these
-values. If the file is unreadable or a key is missing (other than `sync_push_allow_rule`),
+values. If the file is unreadable or a key is missing (other than `sync_allow_rule`),
 treat it as a missing config and run the first-run flow for what is missing.
 
 ## First run (config missing)

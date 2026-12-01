@@ -18,8 +18,9 @@ its closing note (see "Closing note before every DONE rename" in `combining.md`)
 
 - If work happens in a repo, give each Knowledge or Build chat its own branch or worktree
   cut from the main branch. Save or commit your pending work first, so the new chat
-  starts from the latest version. Make sure `.claude/handbacks/` and
-  `.claude/coordinator-sync/` are git-ignored before the first launch.
+  starts from the latest version. Make sure `.claude/handbacks/` is git-ignored before
+  the first launch. (The sync script keeps its own folder and per-computer file out of
+  git itself.)
 - **Model and effort.** Launch every Build and Knowledge chat on the configured minimum
   model or higher (`min_model_build_knowledge`, default Sonnet 5.5). You may always pin
   the model. For each chat, recommend an effort level sized to the task and state it when
@@ -40,10 +41,10 @@ its closing note (see "Closing note before every DONE rename" in `combining.md`)
 - **Shared files.** Sub-chats never edit the shared files. They list registrations and
   change-log details in their final report instead. Two exceptions: a sub-chat that
   creates a new folder or section may write that folder's own index, so the user can
-  test its drafts before they're combined; and the `.open-questions` chat writes
-  `OPEN-QUESTIONS.md` (see `open-questions-sync.md`).
-- Record it. After you start or rename a sub-chat, update "Coordinator state" and
-  commit it locally (see `handovers.md`).
+  test its drafts before they're combined; and the `.open-questions` chat writes the
+  question files (see `open-questions-sync.md`).
+- Record it. After you start or rename a sub-chat, update "Coordinator state" and save it
+  (see `handovers.md`).
 - Starting chats is assumed; never ask. If you actually can't (no start tool, or the app
   refuses, such as over Remote Control; see `setup.md`), write the brief for the user to
   paste into a new chat.

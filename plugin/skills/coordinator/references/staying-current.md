@@ -1,31 +1,35 @@
 # Staying current (coordinator only)
 
 The plugin's update hook adds a note to your context when the installed coordinator plugin
-is newer than the version recorded in this project's CLAUDE.md section. The note gives the
+is newer than the version recorded for this project on this computer. The note gives the
 installed version, the update date and local time, and the release notes for each version
 since the recorded one. It tells you to follow this file if you are this project's
 coordinator. Sub-chats ignore it; it's only for the coordinator.
 
-The hook tells each chat in the project folder on its own, at most once a day, until the
-project's CLAUDE.md records the installed version. So a Planning chat or any other chat
-may get the note too; it ignores it. If you didn't get it today, you will on your next
-message, until you've applied the update.
+The version is recorded per computer, in the git-ignored `.claude/coordinator.local.json`
+in the project folder, by the sync script's `applied` command (fields: `plugin_version`;
+`computer`, a stable id from the host name; `sync`, the choice as this computer last read
+it). The script keeps the file out of git. The hook reads it there,
+and falls back to an old `Coordinator plugin version` line in CLAUDE.md for projects not
+yet moved. Each computer applies an update once, and an update never edits CLAUDE.md.
+
+The hook tells each chat in the project folder on its own, at most once a day, until this
+computer has recorded the installed version. So a Planning chat or any other chat may get
+the note too; it ignores it. If you didn't get it today, you will on your next message,
+until you've applied the update.
 
 When you get that note, apply the update yourself, in the same turn as your reply to the
 user's message. Don't ask whether to update, and don't wait for a yes.
 
 1. Read the current rules from the reference files again, since they may have changed.
-2. Update this project's CLAUDE.md coordinator section to match, and set the line
-   `Coordinator plugin version: <version>` to the installed version (see
-   `claude-md-section.md`). Write it without showing a draft.
+2. Run the sync script's `applied` (see `open-questions-sync.md`). If CLAUDE.md still has
+   the `Coordinator plugin version` line, remove just that line and commit locally. That
+   is a one-time move; otherwise leave CLAUDE.md alone (see `claude-md-section.md`).
 3. Send the current "Rules every brief must include" (see `brief-rules.md`) to each
    sub-chat that's still running, with its company filled in.
 4. Create or rename standing chats if the new version calls for it (see
-   `standing-chats.md`). Set up the open-questions sync if it is missing (see
-   `open-questions-sync.md`): create the `coordinator-sync` branch and worktree, ask the
-   `.open-questions` chat to write its current list into `OPEN-QUESTIONS.md` there and push
-   it, send it the current brief, and copy Coordinator state to `COORDINATOR-STATE.md`.
-   Mention it once, in a line, without asking.
+   `standing-chats.md`), and send the `.open-questions` chat its current brief. Run the
+   sync script's `pull` and follow its output (it moves an old layout to the new one).
 5. If the change-log file uses plain lines, turn each entry line into a bullet (see
    `standing-chats.md`) and update the file's format line, if it has one. Leave headings
    and other text alone.
@@ -61,7 +65,9 @@ global or per project (see `setup.md` and `config-format.md`):
   read that file again. If another coordinator has already saved the answer, skip the
   question.
 - **Per project** settings are saved in this project's CLAUDE.md coordinator section. Ask
-  once per project, in this project's coordinator chat.
+  once per project, in this project's coordinator chat. Before asking, check CLAUDE.md
+  again: another computer may already have saved the answer. The sync choice is the
+  exception: it lives on GitHub (see `open-questions-sync.md`).
 
 Only the coordinator asks. Sub-chats never do. Until a per-project setting is answered,
 the existing rules hold: for the company and knowledge base output settings, send

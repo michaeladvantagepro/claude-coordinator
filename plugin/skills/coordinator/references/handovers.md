@@ -6,8 +6,11 @@ guaranteed shared across worktrees). So you are the continuity hub and carry all
 prior state forward in the new brief.
 
 ## Coordinator state: always current
-Keep a short "Coordinator state" section in the project index (or README) current at all
-times, not only when context runs low. It is a snapshot, not a log. Update it after every
+Keep a short "Coordinator state" current at all times, not only when context runs low.
+Where it lives depends on the sync choice (see `open-questions-sync.md`): without sync,
+a section in the project index (or README); with sync on, only in the saved state on
+GitHub (`state/shared.md` plus one file per computer for the chats running there), and
+the index keeps a one-line pointer. It is a snapshot, not a log. Update it after every
 combine, every time you start or rename a sub-chat, and every time the user makes a
 decision. It covers every running sub-chat (title, session ID, branch, company, status,
 what it's waiting on), the standing chats' session IDs, pending approvals, pending
@@ -15,23 +18,21 @@ knowledge-base handoffs, open questions, decisions not recorded elsewhere, next 
 anything in flight, and the date of the last finished-chat archive check (see
 `sub-chats.md`).
 
-- If the work is in a git repo, commit each update locally right away. Never push on your
-  own, except for the `coordinator-sync` branch (see "Pushing the sync branch" below).
-- After each update, also copy the section to `COORDINATOR-STATE.md` on the sync branch and
-  push that branch, so another computer can read it.
+- Without sync: if the work is in a git repo, commit each update locally right away.
+- With sync on: run the sync script's `pull` first, edit the state files, then `save`.
+- Never push on your own, except through the sync script (see "Pushing the saved notes"
+  below).
 - Pushing: only if the repo has a remote (check with git; a GitHub remote is the usual
   case), ask the user in one short line whether to push. Ask it once at the end of a
   combine, alongside the combine's closing report, and whenever the user asks. Never ask
   for state-only commits. If the repo has no remote, never mention pushing. A project's
   own release scripts or its own rules about pushing win.
 
-## Pushing the sync branch
-The one push you don't ask about is the `coordinator-sync` branch, which holds only
-`OPEN-QUESTIONS.md` and `COORDINATOR-STATE.md`. Nothing on it can deploy and no project
-work goes with it. This is not permission to push anything else: main and every other
-branch keep the ask above, and you always name the branch in the push. Use the project's
-existing remote and push method, never a different account. The steps, conflicts and
-failures are in `open-questions-sync.md`.
+## Pushing the saved notes
+The one push you don't ask about is the sync script's, which saves only the open questions
+and the Coordinator state, on a branch of their own. Nothing on it can deploy and no
+project work goes with it. This is not permission to push anything else: main and every
+other branch keep the ask above. Details are in `open-questions-sync.md`.
 
 ## A DONE chat asks for a fresh chat
 Spawn one per the normal launch logic (`sub-chats.md`), folding its handoff report into
@@ -59,16 +60,19 @@ prefers a new chat.
 4. Never merge handoff files into the main branch. Leave them out when combining.
 
 ## The user tells you (the coordinator) your context is almost full
-The "Coordinator state" section is already current (see above). If the user takes the
-`/squish` offer above, refresh it and commit it locally, then let squish run. Otherwise:
+The Coordinator state is already current (see above). If the user takes the `/squish`
+offer above, refresh it and save it (commit locally, or the sync script's `save` with
+sync on), then let squish run. Otherwise:
 1. Commit any pending work.
-2. Refresh the "Coordinator state" section and commit it locally.
+2. Refresh the Coordinator state and save it the same way.
 3. Spawn a new coordinator chat titled `Coordinator #<project-name>`, fresh, in the same
    folder (no worktree). Its brief states the project settings (Company and knowledge base
    output filled in) and
    tells it to run `/coordinator <project-name>`, which loads these rules. It adds: "Read
-   the project index first, especially Coordinator state. You replace session <your
-   session ID>. Take over the standing chats listed there; don't create new ones."
+   the Coordinator state first (the project index, or with sync on the saved state: run
+   the sync script's `pull`). You replace session <your session ID>, on this same
+   computer, so this is not a new computer. Take over the standing chats listed there;
+   don't create new ones."
 4. Rename yourself `DONE Coordinator #<project-name> (context full)` plus the completion
    date and local time as `(m/d/yy h:mm AM/PM)` (for example
    `DONE Coordinator #site (context full) (11/20/26 6:52 PM)`).

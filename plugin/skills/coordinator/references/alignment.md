@@ -21,15 +21,15 @@ this: it is applied automatically, see `staying-current.md`.) Then:
 3. Create whichever of this project's standing chats are missing (see
    `standing-chats.md`), and keep any that already exist. Rename an existing
    `.open-questions` chat to `.open-questions #<project-name> (<n> open)`.
-   Set up the open-questions sync (see `open-questions-sync.md`): create the
-   `coordinator-sync` branch and worktree if missing, then ask the `.open-questions` chat to
-   write its current list into `OPEN-QUESTIONS.md` there and push it. Send that chat the
-   current brief (the purpose, file and routine in `standing-chats.md`). Mention the sync
-   once, in a line, without asking.
+   Run the sync script's `pull` (see `open-questions-sync.md`) and follow its output, then
+   `applied`. Send the `.open-questions` chat the current brief (the purpose, files and
+   routine in `standing-chats.md`); if its questions are only in the chat, it writes them
+   into question files. If the project keeps open questions in a document of its own,
+   ask the move question in `open-questions-sync.md`.
 4. If the work lives in a repo, write or update the "Coordinator and sub-chats" section of
    the project's CLAUDE.md (see `claude-md-section.md`), including the standing chats'
-   session IDs and the line `Coordinator plugin version: <version>` (set to the installed
-   version). Don't show a draft or wait for a yes.
+   session IDs, and remove an old `Coordinator plugin version` line. Don't show a draft or
+   wait for a yes.
 5. For each sub-chat that's still running, send it the "Rules every brief must include"
    (see `brief-rules.md`) with its company filled in, since its original brief doesn't
    have those rules.

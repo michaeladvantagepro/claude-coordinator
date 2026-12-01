@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // UserPromptSubmit hook: tells a project's coordinator when the installed coordinator
-// plugin is newer than the version recorded in the project's CLAUDE.md.
+// plugin is newer than the version recorded for the project on this computer
+// (.claude/coordinator.local.json; older projects: the line in CLAUDE.md). It also keeps
+// the sync script's stable launcher in place.
 // It must never block or slow a message: everything is wrapped in try/catch and the
 // process always exits 0. No network access.
 'use strict';
@@ -48,16 +50,75 @@ function localDate(d) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-// The version recorded in the project's CLAUDE.md, looked for in the project dir first,
-// then in the hook's working directory.
+// The main checkout of a git worktree (for example a sub-chat's worktree), read from the
+// worktree's `.git` file. The folder itself when it isn't a linked worktree.
+function mainRoot(dir) {
+  const gitFile = readText(path.join(dir, '.git'));
+  const m = gitFile && /^gitdir:\s*(.+)$/m.exec(gitFile);
+  if (!m) return dir;
+  const gitdir = path.resolve(dir, m[1].trim());
+  const parts = gitdir.split(/[\\/]/);
+  const i = parts.lastIndexOf('worktrees');
+  if (i < 1 || parts[i - 1] !== '.git') return dir;
+  return parts.slice(0, i - 1).join(path.sep) || dir;
+}
+
+// The plugin version applied to this project on this computer. Read from the per-computer
+// file `.claude/coordinator.local.json` in the project's main folder first; projects not yet
+// moved still have the line in CLAUDE.md. A CLAUDE.md with a coordinator section but no
+// version anywhere means this computer has not applied any version yet.
 function findRecorded(dirs) {
   for (const dir of dirs) {
+    const root = mainRoot(dir);
+    try {
+      const local = JSON.parse(readText(path.join(root, '.claude', 'coordinator.local.json')) || 'null');
+      if (local && parseVersion(local.plugin_version)) return { version: local.plugin_version, dir: root, source: 'local' };
+    } catch (e) {
+      // unreadable: fall back to CLAUDE.md
+    }
     const text = readText(path.join(dir, 'CLAUDE.md'));
     if (!text) continue;
     const m = /Coordinator plugin version:\s*`?(\d+\.\d+\.\d+)/.exec(text);
-    if (m) return { version: m[1], dir };
+    if (m) return { version: m[1], dir, source: 'claude-md' };
+    if (/^#{1,6}\s+Coordinator and sub-chats\b/im.test(text)) return { version: null, dir: root, source: 'none' };
   }
   return null;
+}
+
+// A small launcher at a path that never changes (~/.claude/coordinator/sync.js), so one
+// allow rule covers the sync script across plugin updates. It runs this plugin's
+// scripts/sync.js; if that folder is gone, the newest installed coordinator plugin's.
+// Rewritten only when its content differs. Never throws.
+function ensureLauncher(root) {
+  try {
+    const file = path.join(os.homedir(), '.claude', 'coordinator', 'sync.js');
+    const content = [
+      '#!/usr/bin/env node',
+      "// Written by the coordinator plugin's hook. Runs the installed plugin's sync script, so one",
+      '// allow rule keeps working across plugin updates. Rewritten automatically; do not edit.',
+      "'use strict';",
+      "const fs = require('fs');",
+      "const os = require('os');",
+      "const path = require('path');",
+      `let root = ${JSON.stringify(root)};`,
+      "if (!fs.existsSync(path.join(root, 'scripts', 'sync.js'))) {",
+      '  try {',
+      "    const j = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.claude', 'plugins', 'installed_plugins.json'), 'utf8'));",
+      "    const key = Object.keys(j.plugins || {}).find((k) => k.startsWith('coordinator@'));",
+      "    const found = [].concat(j.plugins[key] || []).map((e) => e && e.installPath).filter((p) => p && fs.existsSync(path.join(p, 'scripts', 'sync.js')));",
+      '    if (found.length) root = found[found.length - 1];',
+      '  } catch (e) {}',
+      '}',
+      "process.env.COORDINATOR_SYNC_LAUNCHED = '1';",
+      "require(path.join(root, 'scripts', 'sync.js'));",
+      '',
+    ].join('\n');
+    if (readText(file) === content) return;
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, content);
+  } catch (e) {
+    // never block a message
+  }
 }
 
 // Release-notes entries newer than `recorded` and up to `installed`, newest first.
@@ -121,14 +182,17 @@ function main() {
   const input = readInput();
   const dirs = [process.env.CLAUDE_PROJECT_DIR, input.cwd, process.cwd()].filter(Boolean);
 
-  const recorded = findRecorded(dirs);
-  if (!recorded) return; // no CLAUDE.md or no version line: not a coordinator project
-
   const root = path.resolve(__dirname, '..');
+  ensureLauncher(root);
+
+  const recorded = findRecorded(dirs);
+  if (!recorded) return; // no coordinator record here: not a coordinator project
+
   const manifest = readText(path.join(root, '.claude-plugin', 'plugin.json'));
   if (!manifest) return;
   const installed = JSON.parse(manifest).version;
-  if (!installed || compareVersions(installed, recorded.version) <= 0) return;
+  if (!installed) return;
+  if (recorded.version && compareVersions(installed, recorded.version) <= 0) return;
 
   // Each chat is told independently, at most once a local day, until the project's
   // recorded version catches up (the check above then stays silent for every chat).
@@ -154,12 +218,17 @@ function main() {
   if (state.lastCheckDate === today) return;
 
   const stamp = updateStamp(installed);
-  const notes = notesBetween(root, recorded.version, installed);
+  // With no version recorded on this computer, only the installed version's notes apply.
+  const notes = recorded.version
+    ? notesBetween(root, recorded.version, installed)
+    : notesBetween(root, '0.0.0', installed).slice(0, 1);
 
   const lines = [
     'Coordinator plugin update notice (sent by the plugin\'s version check).',
     `Installed coordinator plugin version: ${installed}.`,
-    `Version recorded in this project's CLAUDE.md: ${recorded.version}.`,
+    recorded.version
+      ? `Version recorded for this project on this computer: ${recorded.version}${recorded.source === 'claude-md' ? ' (still in CLAUDE.md)' : ''}.`
+      : 'No version recorded for this project on this computer yet.',
   ];
   if (stamp) lines.push(`Updated on ${stamp.date} ${stamp.time} (local time).`);
   lines.push('Release notes for the versions since the recorded one, newest first:');
