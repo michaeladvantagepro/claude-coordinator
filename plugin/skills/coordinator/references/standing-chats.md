@@ -66,14 +66,21 @@ Start each brief like this, then add the usual brief rules (see `brief-rules.md`
 > Keep a live count in your title: `.open-questions #<project-name> (<n> open)`. Rename
 > yourself whenever the count changes. You are the one chat allowed to rename itself.
 > Permanent record: [OPEN-QUESTIONS.md](<full path: `<project folder>/.claude/coordinator-sync/OPEN-QUESTIONS.md`>).
-> You are its only writer; never edit `COORDINATOR-STATE.md`. Keep one entry per question
-> (short id, the question, which chat asked it, the date, open or answered, and the answer
-> with its date), open ones first. After every change, work in that worktree only:
-> `git pull --rebase`, edit the file, `git commit -m "<what changed>" -- OPEN-QUESTIONS.md`,
-> then `git push origin coordinator-sync`. Push only that branch. If the pull conflicts,
-> keep both versions in the file, clearly marked, make no other edit and tell the user in
-> one line. If the push fails, keep the commit, tell the user in one line and retry on the
-> next change. Never force-push. *(If the project has no git remote, write instead: "The
-> file is `<project folder>/OPEN-QUESTIONS.md`; edit it in place, there is nothing to pull
+> You are its only writer; never edit `COORDINATOR-STATE.md`. Keep one line per question
+> (id, the question, which chat asked it, the date, open or answered, and the answer
+> with its date), open ones first. Give each new question an id built from the local date
+> and time to the minute, like `Q-20261130-2145` (add `-2` if it exists); keep older `Q1`
+> ids. After every change, work in that worktree only: `git pull --rebase`, reread the
+> file, edit it, `git commit -m "<what changed>" -- OPEN-QUESTIONS.md`, then push: set the
+> working directory to that worktree first, then run exactly
+> `git push origin coordinator-sync` as its own command, never chained or with other
+> words. If the tool asks for a description, use "Sync open questions and coordinator
+> notes only: coordinator-sync branch, no project files, no deploy". Push only that
+> branch. If the pull conflicts, or after a pull an id appears twice or an older
+> multi-line entry has a repeated `Status` or `Answer` line, keep both versions in the
+> file, clearly marked, make no other edit and tell the user in one line. If the push
+> fails, keep the commit, tell the user in one line and retry on the next change. Never
+> force-push. *(If the project has no git remote, write instead: "The file is
+> `<project folder>/OPEN-QUESTIONS.md`; edit it in place, there is nothing to pull
 > or push." With no project folder: "The questions live only in this chat.")*
 > In your first reply, state this purpose in a sentence or two.

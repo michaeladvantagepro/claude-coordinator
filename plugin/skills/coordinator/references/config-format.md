@@ -33,6 +33,7 @@ companies:
 offer_mixed: true
 min_model_build_knowledge: Sonnet 5.5
 coordinator_picks_effort: true
+sync_push_allow_rule: added
 ---
 ```
 
@@ -48,6 +49,7 @@ coordinator_picks_effort: true
 | `offer_mixed` | Whether "mixed" is offered as a Company choice. |
 | `min_model_build_knowledge` | The lowest model for Build and Knowledge sub-chats. Default `Sonnet 5.5`. |
 | `coordinator_picks_effort` | Whether the coordinator may set effort levels on sub-chats. |
+| `sync_push_allow_rule` | `added` or `declined`: the answer to the one-time offer to allow `git push origin coordinator-sync` without an approval box (see `open-questions-sync.md`). Global, and per computer, since the config lives on that computer. Absent means not asked yet; that is not a missing config. |
 
 Every key above is a **global** setting: it is about the person, not one project. The
 per-project settings (the project's company, its knowledge base output and the rest) live
@@ -58,8 +60,8 @@ authors: each new setting must say which kind it is.
 
 Read the file at the start of every `/coordinator` run, in both modes. Later references
 say "the configured companies", "the configured minimum model" and so on; they mean these
-values. If the file is unreadable or a key is missing, treat it as a missing config and
-run the first-run flow for what is missing.
+values. If the file is unreadable or a key is missing (other than `sync_push_allow_rule`),
+treat it as a missing config and run the first-run flow for what is missing.
 
 ## First run (config missing)
 

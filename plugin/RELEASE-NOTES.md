@@ -5,6 +5,10 @@ followed by a short bulleted list, one change per line, in plain language for a
 non-technical reader. (Entries before 0.4.4 are one or two sentences.) The update hook
 reads this file, so keep that heading format.
 
+## 0.4.13 - 2026-11-30
+- Syncing open questions no longer needs your approval each time. On each computer, the coordinator offers once to allow that one push (`git push origin coordinator-sync`); every other push still asks. If an approval box does appear, it says the push is open questions only.
+- Two computers adding questions at the same time no longer collide. New questions get ids from the date and time, each question is one line, and additions from both sides are kept automatically. Only two different answers to the same question stop and ask you.
+
 ## 0.4.12 - 2026-11-30
 - Open questions are now kept in a file, `OPEN-QUESTIONS.md`, that syncs across your computers through GitHub, so they're on whichever machine you use. A copy of the coordinator's current state goes with it.
 - Both files live on their own branch, `coordinator-sync`, which is pushed automatically. Nothing on it can deploy, and your main branch still pushes only when you say so.
