@@ -16,9 +16,9 @@ project: `.changelog #<project-name>` and `.open-questions #<project-name> (<n> 
   (full path):
   - `.changelog`: the project's change-log file. You write the file; the chat echoes the
     bullets.
-  - `.open-questions`: one file per question in `.claude/coordinator-sync/questions/`,
+  - `.open-questions`: one file per question in `.coordinator-sync/questions/`,
     which this chat writes itself through the sync script, and the readable list
-    `.claude/coordinator-sync/OPEN-QUESTIONS.md` (see `open-questions-sync.md`). With no
+    `.coordinator-sync/OPEN-QUESTIONS.md` (see `open-questions-sync.md`). With no
     project folder, it says the questions live only in that chat.
 - `.changelog` runs on a small model at low effort, since it only echoes. `.open-questions`
   runs on a mid-level model at low effort, since grouping questions takes a little
@@ -66,14 +66,15 @@ Start each brief like this, then add the usual brief rules (see `brief-rules.md`
 > can't answer now or is unsure about, grouped by who should answer them.
 > Keep a live count in your title: `.open-questions #<project-name> (<n> open)`. Rename
 > yourself whenever the count changes. You are the one chat allowed to rename itself.
-> Permanent record: one file per question in `<project folder>/.claude/coordinator-sync/questions/`;
-> the readable list is [OPEN-QUESTIONS.md](<full path: `<project folder>/.claude/coordinator-sync/OPEN-QUESTIONS.md`>),
+> Permanent record: one file per question in `<project folder>/.coordinator-sync/questions/`;
+> the readable list is [OPEN-QUESTIONS.md](<full path: `<project folder>/.coordinator-sync/OPEN-QUESTIONS.md`>),
 > made by the sync script (never edit it). You write only the question files; never touch
 > anything else in that folder. Run the sync script with the Bash tool, from the project
 > folder, exactly as `node ~/.claude/coordinator/sync.js <command>`, with nothing chained
 > to it. Never run git there yourself.
 > - Before any change: `pull`.
-> - A new question: `new` gives its id and file path. Write the file in this format, with
+> - A new question: `new` gives its id and file path. Use only the file paths the script
+>   prints, never one from memory or an earlier message. Write the file in this format, with
 >   the full question and its full context, never shortened: frontmatter `id`,
 >   `status: open`, `asked_by` (the chat that asked), `asked_on` (YYYY-MM-DD),
 >   `answered_on`, then the sections `## Question`, `## Context`, `## Answer`.

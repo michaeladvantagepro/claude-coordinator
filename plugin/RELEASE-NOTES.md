@@ -5,6 +5,10 @@ followed by a short bulleted list, one change per line, in plain language for a
 non-technical reader. (Entries before 0.4.4 are one or two sentences.) The update hook
 reads this file, so keep that heading format.
 
+## 0.4.15 - 2026-12-12
+- The open-questions chat can save questions again. A Claude desktop app update stopped it from writing where they were kept, so they now live in a `.coordinator-sync` folder at the top of the project.
+- Existing questions move there by themselves, once on each computer, with nothing lost. A running open-questions chat is told the new place when the coordinator updates.
+
 ## 0.4.14 - 2026-11-30
 - Syncing across computers is simpler. A project used on one computer never sets it up. When you open a project on a second computer, the coordinator asks once whether to save open questions and notes to GitHub, and every computer then follows that one choice.
 - Each question is saved on its own, with its full context, so two computers adding questions never clash. You're asked only when both computers changed the same question differently.

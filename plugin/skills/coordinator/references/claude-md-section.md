@@ -15,7 +15,7 @@ their worktrees and a replacement coordinator, so the rules don't depend only on
   knowledge base output, main branch, where the work lives; see `setup.md`), the
   shared-files list, the standing chats' titles and session IDs, the sub-chat title
   format and types, the "Rules every brief must include" (see `brief-rules.md`), one line
-  saying `.claude/coordinator-sync/` belongs to the coordinator and the `.open-questions`
+  saying `.coordinator-sync/` belongs to the coordinator and the `.open-questions`
   chat (no one else touches it), and one line saying the coordinator runs `/coordinator`.
 - It holds no plugin version and no sync choice. The version is recorded per computer
   (see `staying-current.md`); the sync choice is kept on GitHub (see

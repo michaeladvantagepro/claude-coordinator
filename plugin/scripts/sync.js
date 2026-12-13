@@ -7,7 +7,7 @@
 //
 // Commands: status, pull, save, new, list, on, off, resolve, import, applied, allow.
 // Rules it keeps: it fetches and reads the remote before creating anything; it works only
-// in the .claude/coordinator-sync/ worktree and never touches the main checkout's branch
+// in the .coordinator-sync/ worktree and never touches the main checkout's branch
 // or files (apart from .git/info/exclude); it pushes only the coordinator-sync branch;
 // it never force-pushes; a rejected push is pulled, merged and retried.
 // No dependencies. Every git call has a timeout, so it never blocks for long.
@@ -19,7 +19,10 @@ const path = require('path');
 const cp = require('child_process');
 
 const BRANCH = 'coordinator-sync';
-const SYNC_DIR = path.join('.claude', 'coordinator-sync');
+// At the project root, not under .claude/: a chat that shares the coordinator's folder
+// (the .open-questions chat) can't edit files under .claude/ in the desktop app.
+const SYNC_DIR = '.coordinator-sync';
+const OLD_SYNC_DIR = path.join('.claude', 'coordinator-sync'); // up to plugin 0.4.14
 const LOCAL_FILE = path.join('.claude', 'coordinator.local.json');
 const ALLOW_RULE = 'Bash(node ~/.claude/coordinator/sync.js *)';
 const OLD_ALLOW_RULE = 'Bash(git push origin coordinator-sync)';
@@ -113,9 +116,26 @@ function writeText(p, text) {
   fs.writeFileSync(p, text);
 }
 
+// One form for every path: the part that exists through realpath (so Windows short 8.3
+// names and long names come out the same), the rest added as given.
+function canonical(x) {
+  let head = path.resolve(x);
+  const tail = [];
+  for (;;) {
+    try {
+      return path.join(fs.realpathSync.native(head), ...tail);
+    } catch (e) {
+      const up = path.dirname(head);
+      if (up === head) return path.resolve(x);
+      tail.unshift(path.basename(head));
+      head = up;
+    }
+  }
+}
+
 function samePath(a, b) {
   const n = (x) => {
-    const r = path.resolve(x);
+    const r = canonical(x);
     return process.platform === 'win32' ? r.toLowerCase() : r;
   };
   return n(a) === n(b);
@@ -150,16 +170,40 @@ function parseArgs(argv) {
 
 // ---------- project, computer, local record ----------
 
+// A chat may name the sync folder (old or new) or a path inside it, even one that no
+// longer exists after the move: work from the project folder that holds it.
+function projectStart(start) {
+  const parts = path.resolve(start).split(/[\\/]+/);
+  for (let i = 1; i < parts.length; i++) {
+    const old = parts[i - 1] === '.claude' && parts[i].startsWith('coordinator-sync');
+    if (old || parts[i].startsWith(SYNC_DIR)) {
+      start = parts.slice(0, old ? i - 1 : i).join(path.sep) || path.sep;
+      break;
+    }
+  }
+  while (!exists(start) && path.dirname(start) !== start) start = path.dirname(start);
+  return canonical(start);
+}
+
+// A file named under the old folder after it moved: the same file in the folder in use.
+function currentPath(p, file) {
+  const abs = canonical(file);
+  const oldDir = canonical(path.join(p.root, OLD_SYNC_DIR));
+  const rel = path.relative(oldDir, abs);
+  if (exists(abs) || rel.startsWith('..') || path.isAbsolute(rel)) return abs;
+  return path.join(syncPath(p), rel);
+}
+
 function resolveProject(start) {
   const top = git(['rev-parse', '--show-toplevel'], { cwd: start });
-  if (!top.ok) return { root: path.resolve(start), repo: false };
+  if (!top.ok) return { root: canonical(start), repo: false };
   let root = top.out;
   const wl = git(['worktree', 'list', '--porcelain'], { cwd: start });
   const m = /^worktree (.+)$/m.exec(wl.out);
   if (m) root = m[1];
   const common = git(['rev-parse', '--git-common-dir'], { cwd: start });
   return {
-    root: path.resolve(root),
+    root: canonical(root),
     repo: true,
     commonDir: path.resolve(start, common.out || '.git'),
   };
@@ -191,15 +235,29 @@ function computerId(p) {
 
 // Keep the per-computer file and the sync folder out of the project's git, without
 // editing any tracked file: .git/info/exclude is per clone and never committed.
+// The old folder's entries are dropped once nothing is left there to keep out.
 function ensureExcluded(p) {
   if (!p.repo) return;
   const file = path.join(p.commonDir, 'info', 'exclude');
   const text = readText(file) || '';
-  const want = ['/.claude/coordinator.local.json', '/.claude/coordinator-sync/', '/.claude/coordinator-sync.*/'];
-  const missing = want.filter((w) => !text.split(/\r?\n/).includes(w));
-  if (!missing.length) return;
-  const sep = text && !text.endsWith('\n') ? '\n' : '';
-  writeText(file, text + sep + '# coordinator plugin (per computer)\n' + missing.join('\n') + '\n');
+  const want = ['/.claude/coordinator.local.json', `/${SYNC_DIR}/`, `/${SYNC_DIR}.*/`];
+  const old = ['/.claude/coordinator-sync/', '/.claude/coordinator-sync.*/'];
+  const oldLeft = exists(path.join(p.root, OLD_SYNC_DIR)) || oldAsides(p).length > 0;
+  const header = '# coordinator plugin (per computer)';
+  const before = text.split(/\r?\n/);
+  if (oldLeft) want.push(...old);
+  const rows = oldLeft ? before : before.filter((r) => !old.includes(r));
+  const missing = want.filter((w) => !rows.includes(w));
+  if (!missing.length && rows.length === before.length) return;
+  if (missing.length) {
+    const at = rows.indexOf(header);
+    if (at >= 0) rows.splice(at + 1, 0, ...missing);
+    else {
+      if (rows[rows.length - 1] === '') rows.pop();
+      rows.push(header, ...missing, '');
+    }
+  }
+  writeText(file, rows.join('\n'));
 }
 
 function claudeMd(p) {
@@ -290,15 +348,16 @@ function readRemote(p, remote) {
 
 // ---------- worktree ----------
 
+// The old folder only while moving it failed on this run (see moveOldFolder).
 function syncPath(p) {
-  return path.join(p.root, SYNC_DIR);
+  return p.syncDir || path.join(p.root, SYNC_DIR);
 }
 
-function worktreeRegistered(p) {
+function worktreeRegistered(p, dir) {
   const wl = git(['worktree', 'list', '--porcelain'], { cwd: p.root }).out;
   for (const block of wl.split(/\r?\n\r?\n/)) {
     const m = /^worktree (.+)$/m.exec(block);
-    if (m && samePath(m[1], syncPath(p))) return true;
+    if (m && samePath(m[1], dir || syncPath(p))) return true;
   }
   return false;
 }
@@ -315,7 +374,89 @@ function emptyTreeCommit(p, message) {
   return c.out;
 }
 
-// Make .claude/coordinator-sync/ a worktree on the coordinator-sync branch, keeping any
+// Copy questions and notes from a plain folder into dir. A file that differs from the
+// one already there is kept beside it as .conflict.md, so nothing is lost.
+function mergeFolderInto(from, dir) {
+  for (const sub of ['questions', 'state']) {
+    const src0 = path.join(from, sub);
+    if (!exists(src0)) continue;
+    for (const name of fs.readdirSync(src0)) {
+      const src = path.join(src0, name);
+      let dest = path.join(dir, sub, name);
+      if (exists(dest)) {
+        if (readText(dest) === readText(src)) continue;
+        dest = dest.replace(/\.md$/, '') + '.conflict.md';
+      }
+      writeText(dest, readText(src));
+    }
+  }
+}
+
+// ---------- one-time move out of .claude/ (plugin 0.4.15) ----------
+
+// Folders an earlier run set aside next to the old folder (<old>.local-<time>).
+function oldAsides(p) {
+  const parent = path.join(p.root, path.dirname(OLD_SYNC_DIR));
+  const prefix = `${path.basename(OLD_SYNC_DIR)}.`;
+  try {
+    return fs.readdirSync(parent).filter((n) => n.startsWith(prefix)).map((n) => path.join(parent, n));
+  } catch (e) {
+    return [];
+  }
+}
+
+// Up to 0.4.14 the folder was .claude/coordinator-sync/. Move it (a worktree with
+// `git worktree move`, so uncommitted questions go with it; a local-only folder by
+// renaming) to .coordinator-sync/. Each computer moves its own on its first run; the
+// branch doesn't change. If the move fails, the old folder stays in use for this run
+// and the next run tries again.
+function moveOldFolder(p) {
+  const oldDir = path.join(p.root, OLD_SYNC_DIR);
+  const newDir = path.join(p.root, SYNC_DIR);
+  for (const aside of oldAsides(p)) {
+    const to = path.join(p.root, SYNC_DIR + path.basename(aside).slice(path.basename(OLD_SYNC_DIR).length));
+    try {
+      if (!exists(to)) fs.renameSync(aside, to);
+    } catch (e) {
+      // left where it is; tried again next run
+    }
+  }
+  if (!exists(oldDir)) return;
+  try {
+    if (p.repo && worktreeRegistered(p, oldDir)) {
+      // `git worktree move` would put it inside an existing folder: set that aside first.
+      let aside = null;
+      if (exists(newDir)) {
+        if (fs.readdirSync(newDir).length === 0) fs.rmdirSync(newDir);
+        else {
+          aside = `${newDir}.local-${Date.now()}`;
+          fs.renameSync(newDir, aside);
+        }
+      }
+      const r = git(['worktree', 'move', oldDir, newDir], { cwd: p.root });
+      if (!r.ok) {
+        if (aside && !exists(newDir)) fs.renameSync(aside, newDir);
+        throw new Error(firstLine(r.err).replace(/[;:,.]+$/, ''));
+      }
+      if (aside) {
+        mergeFolderInto(aside, newDir);
+        fs.rmSync(aside, { recursive: true, force: true });
+      }
+    } else if (!exists(newDir)) {
+      fs.renameSync(oldDir, newDir);
+    } else {
+      mergeFolderInto(oldDir, newDir);
+      fs.rmSync(oldDir, { recursive: true, force: true });
+    }
+    say(`MOVED the notes folder from .claude/coordinator-sync/ to ${SYNC_DIR}/ (one time, on this computer).`);
+  } catch (e) {
+    if (exists(oldDir)) p.syncDir = oldDir;
+    say(`MOVE-LATER could not move the notes folder from .claude/coordinator-sync/ to ${SYNC_DIR}/ (${e.message || e}); still using the old folder, the next run tries again.`);
+  }
+  ensureExcluded(p);
+}
+
+// Make .coordinator-sync/ a worktree on the coordinator-sync branch, keeping any
 // questions or notes this computer already had in a plain folder there.
 function ensureWorktree(p, remoteInfo) {
   ensureExcluded(p);
@@ -347,19 +488,7 @@ function ensureWorktree(p, remoteInfo) {
     throw new Stop(`ERROR could not set up the notes folder: ${firstLine(r.err)}`);
   }
   if (aside) {
-    for (const sub of ['questions', 'state']) {
-      const from = path.join(aside, sub);
-      if (!exists(from)) continue;
-      for (const name of fs.readdirSync(from)) {
-        const src = path.join(from, name);
-        let dest = path.join(dir, sub, name);
-        if (exists(dest)) {
-          if (readText(dest) === readText(src)) continue;
-          dest = dest.replace(/\.md$/, '') + '.conflict.md';
-        }
-        writeText(dest, readText(src));
-      }
-    }
+    mergeFolderInto(aside, dir);
     fs.rmSync(aside, { recursive: true, force: true });
   }
   return { created: true };
@@ -963,7 +1092,7 @@ function cmdResolve(p, flags, id, keep) {
 
 function cmdImport(p, flags, file) {
   if (!file) throw new Stop('ERROR usage: import <file>');
-  const text = readText(path.resolve(file));
+  const text = readText(currentPath(p, file));
   if (text === null) throw new Stop(`ERROR cannot read ${file}`);
   const parsed = parseLegacyQuestions(text);
   if (!parsed.entries.length) {
@@ -1033,7 +1162,16 @@ function main(argv) {
     say(USAGE);
     return cmd ? 0 : 1;
   }
-  const p = resolveProject(flags.project ? path.resolve(flags.project) : process.cwd());
+  const p = resolveProject(projectStart(flags.project ? path.resolve(flags.project) : process.cwd()));
+  if (exists(path.join(p.root, OLD_SYNC_DIR)) || oldAsides(p).length) {
+    try {
+      withLock(p, () => moveOldFolder(p));
+    } catch (e) {
+      if (!(e instanceof Stop)) throw e;
+      // Another run holds the lock: keep using the old folder and move it next time.
+      if (exists(path.join(p.root, OLD_SYNC_DIR))) p.syncDir = path.join(p.root, OLD_SYNC_DIR);
+    }
+  }
   switch (cmd) {
     case 'status':
       return cmdStatus(p, flags);
@@ -1078,4 +1216,4 @@ if (require.main === module || process.env.COORDINATOR_SYNC_LAUNCHED === '1') {
   process.exitCode = code;
 }
 
-module.exports = { parseLegacyQuestions, parseQuestion, questionText, renderList, storeQuestions, ALLOW_RULE, main };
+module.exports = { parseLegacyQuestions, parseQuestion, questionText, renderList, storeQuestions, ALLOW_RULE, SYNC_DIR, projectStart, main };

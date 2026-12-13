@@ -7,9 +7,13 @@ output and act on the keywords below. Never run git on the sync folder yourself.
 
 ## Where things live
 
-- Each question is its own file in `.claude/coordinator-sync/questions/` (format below).
-  The script makes the readable list, `.claude/coordinator-sync/OPEN-QUESTIONS.md`. Never
+- Each question is its own file in `.coordinator-sync/questions/` (format below).
+  The script makes the readable list, `.coordinator-sync/OPEN-QUESTIONS.md`. Never
   edit the list.
+- The folder is at the project root, not under `.claude/`: the `.open-questions` chat
+  shares your folder, and a chat that shares another chat's folder can't edit `.claude/`.
+  Up to plugin 0.4.14 it was `.claude/coordinator-sync/`; the script moves it, once per
+  computer.
 - The `.open-questions` chat writes only `questions/`. You write only `state/`. Nothing in
   the folder ever goes on main, and other sub-chats never touch it.
 - **Sync off or not set up:** the folder stays on this computer. Coordinator state stays
@@ -78,6 +82,12 @@ config (see `config-format.md`).
   `.conflict.md` file, then `save`.
 - `NOT-SENT` or `OFFLINE`: saved on this computer; it goes out with the next save. Tell
   the user once, in one line, only if it keeps happening.
+- `MOVED`: the script moved the folder out of `.claude/` on this computer. If the
+  `.open-questions` chat hasn't had the new path yet, send it the line in
+  `staying-current.md` (step 4).
+- `MOVE-LATER`: the move failed this time (often a file open in it); the old folder still
+  works and the next run tries again. Tell the user once, in one line, only if it keeps
+  happening.
 - `BUSY`: run it again. `ERROR`: tell the user in one plain line; don't work around it.
 
 ## Question files

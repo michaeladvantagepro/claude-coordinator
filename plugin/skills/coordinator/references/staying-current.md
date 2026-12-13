@@ -27,9 +27,14 @@ user's message. Don't ask whether to update, and don't wait for a yes.
    is a one-time move; otherwise leave CLAUDE.md alone (see `claude-md-section.md`).
 3. Send the current "Rules every brief must include" (see `brief-rules.md`) to each
    sub-chat that's still running, with its company filled in.
-4. Create or rename standing chats if the new version calls for it (see
-   `standing-chats.md`), and send the `.open-questions` chat its current brief. Run the
-   sync script's `pull` and follow its output (it moves an old layout to the new one).
+4. Run the sync script's `pull` and follow its output (it moves an old layout to the new
+   one, and the sync folder out of `.claude/`). Then create or rename standing chats if
+   the new version calls for it (see `standing-chats.md`), and send the `.open-questions`
+   chat its current brief. If its earlier brief named `.claude/coordinator-sync/`
+   (set up before plugin 0.4.15), put this line first: "The sync folder is now
+   `.coordinator-sync/` at the project root, no longer `.claude/coordinator-sync/`. Write
+   `questions/` only there, run `pull` before writing so the one-time move has happened,
+   and use only the file paths the script prints."
 5. If the change-log file uses plain lines, turn each entry line into a bullet (see
    `standing-chats.md`) and update the file's format line, if it has one. Leave headings
    and other text alone.
